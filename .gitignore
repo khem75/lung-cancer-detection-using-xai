@@ -1,0 +1,16 @@
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+static/uploads/*
+!static/uploads/.gitkeep
+dataset/
+dataset_raw/
+The IQ-OTHNCCD lung cancer dataset/
+.DS_Store
+*.log

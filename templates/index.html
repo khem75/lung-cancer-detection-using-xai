@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulmoScan AI - Clinical Decision Support Workstation</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-cyan: #22d3ee;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border-color: #475569;
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* HEADER */
+        .navbar {
+            background-color: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg-main);
+            font-weight: 700;
+            font-size: 20px;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .logo-text h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            color: var(--accent-cyan);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-badges {
+            display: flex;
+            gap: 15px;
+        }
+
+        .badge {
+            background-color: rgba(71, 85, 105, 0.4);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-pulse {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 8px var(--success); }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        /* MAIN CONTAINER */
+        .workspace-grid {
+            max-width: 1400px;
+            width: 100%;
+            margin: 30px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 24px;
+            flex-grow: 1;
+        }
+
+        /* SIDEBAR CARD */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            height: fit-content;
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 12px 14px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition-speed);
+        }
+
+        .text-input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+        }
+
+        /* UPLOAD ZONE */
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 30px 15px;
+            text-align: center;
+            background-color: rgba(15, 23, 42, 0.3);
+            cursor: pointer;
+            transition: var(--transition-speed);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--accent-blue);
+            background-color: rgba(56, 189, 248, 0.04);
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            color: var(--accent-blue);
+        }
+
+        .upload-zone p.main-text {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .upload-zone p.sub-text {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .file-preview {
+            display: none;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: rgba(15, 23, 42, 0.5);
+            border-radius: 8px;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 4px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        .preview-details {
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .preview-details p {
+            font-size: 12px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        /* SUBMIT BUTTON */
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            color: var(--bg-main);
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-speed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(56, 189, 248, 0.35);
+        }
+
+        .btn:disabled {
+            background: var(--border-color);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* WORKSPACE CORE */
+        .workspace-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* DIAGNOSTIC WORKSPACE CARD */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* STATE BADGES */
+        .result-banner {
+            grid-column: 1 / -1;
+            border-radius: 12px;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--border-color);
+            background-color: rgba(71, 85, 105, 0.15);
+        }
+
+        .result-banner.normal {
+            border-left-color: var(--success);
+            background-color: rgba(16, 185, 129, 0.08);
+        }
+
+        .result-banner.benign {
+            border-left-color: var(--warning);
+            background-color: rgba(245, 158, 11, 0.08);
+        }
+
+        .result-banner.malignant {
+            border-left-color: var(--danger);
+            background-color: rgba(239, 68, 68, 0.08);
+        }
+
+        .patient-tag {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .patient-tag span {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .diagnosis-result {
+            text-align: right;
+        }
+
+        .diagnosis-label {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .normal-text { color: var(--success); }
+        .benign-text { color: var(--warning); }
+        .malignant-text { color: var(--danger); }
+
+        .diagnosis-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* METRIC CARDS */
+        .metric-card {
+            background-color: rgba(30, 41, 59, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .probability-row {
+            margin-bottom: 15px;
+        }
+
+        .probability-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .prob-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .prob-bar-container {
+            background-color: var(--bg-main);
+            border-radius: 4px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .prob-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .prob-bar.normal-bar { background-color: var(--success); }
+        .prob-bar.benign-bar { background-color: var(--warning); }
+        .prob-bar.malignant-bar { background-color: var(--danger); }
+
+        /* IMAGES SIDE-BY-SIDE */
+        .ct-viewer {
+            display: flex;
+            gap: 20px;
+            grid-column: 1 / -1;
+        }
+
+        .scan-box {
+            flex: 1;
+            background-color: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .scan-header {
+            background-color: rgba(30, 41, 59, 0.6);
+            padding: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .scan-wrapper {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 250px;
+        }
+
+        .scan-img {
+            max-width: 100%;
+            max-height: 350px;
+            border-radius: 8px;
+            object-fit: contain;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+        }
+
+        /* DOC NOTES BLOCK */
+        .doc-notes-block {
+            grid-column: 1 / -1;
+        }
+
+        .textarea-notes {
+            width: 100%;
+            height: 90px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            padding: 12px;
+            font-size: 13px;
+            resize: none;
+            outline: none;
+        }
+
+        .textarea-notes:focus {
+            border-color: var(--accent-blue);
+        }
+
+        /* ACTIONS */
+        .action-footer {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .btn-secondary {
+            background-color: rgba(71, 85, 105, 0.4);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-speed);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(71, 85, 105, 0.6);
+        }
+
+        /* INSTRUCTION CARD */
+        .instruction-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            max-width: 600px;
+            margin: 60px auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .instruction-icon {
+            font-size: 48px;
+            color: var(--accent-blue);
+            margin-bottom: 20px;
+        }
+
+        .instruction-card h2 {
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 12px;
+            font-size: 22px;
+        }
+
+        .instruction-card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* TABS FOR VAL DATA */
+        .performance-tabs {
+            grid-column: 1 / -1;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 24px;
+        }
+
+        .tab-headers {
+            display: flex;
+            gap: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 6px 12px;
+            transition: var(--transition-speed);
+            border-radius: 4px;
+        }
+
+        .tab-btn.active {
+            color: var(--bg-main);
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+        }
+
+        .tab-content {
+            display: none;
+            text-align: center;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .perf-chart {
+            max-width: 100%;
+            max-height: 380px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin: 10px auto;
+        }
+
+        /* FOOTER */
+        footer {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-top: 1px solid var(--border-color);
+            padding: 20px 40px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: auto;
+        }
+
+        footer span {
+            color: var(--accent-blue);
+        }
+
+        /* LOADING ANIMATION Overlay */
+        .loader-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.85);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(56, 189, 248, 0.2);
+            border-top: 4px solid var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo-container">
+            <div class="logo-icon">P</div>
+            <div class="logo-text">
+                <h1>PULMOSCAN AI</h1>
+                <p>Clinical Decision Support Workstation</p>
+            </div>
+        </div>
+        <div class="nav-badges">
+            <div class="badge">
+                <span class="badge-pulse"></span>
+                XAI Pipeline: Online
+            </div>
+            <div class="badge">
+                Model: ResNet50V2-M3
+            </div>
+        </div>
+    </nav>
+
+    <!-- LOADER OVERLAY -->
+    <div class="loader-overlay" id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text">Analyzing Pulmonary CT Scan...</div>
+    </div>
+
+    <!-- WORKSPACE -->
+    <div class="workspace-grid">
+        
+        <!-- SIDEBAR: UPLOAD & REGISTRATION -->
+        <div class="card">
+            <div class="card-title">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                </svg>
+                Patient Registration
+            </div>
+            
+            <form method="POST" enctype="multipart/form-data" onsubmit="showLoader()">
+                <div class="form-group">
+                    <label for="patient_name">Patient Name / Ref ID</label>
+                    <input type="text" id="patient_name" name="patient_name" class="text-input" placeholder="e.g. John Doe / #CT-982" value="{{patient if patient else ''}}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>CT Slice Image</label>
+                    <div class="upload-zone" onclick="document.getElementById('fileInput').click()" id="dropZone">
+                        <input type="file" name="file" id="fileInput" style="display:none" onchange="handleFileSelect(event)">
+                        <div class="upload-icon">
+                            <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"></path>
+                            </svg>
+                        </div>
+                        <p class="main-text">Upload Chest CT Scan</p>
+                        <p class="sub-text">Drag & drop image or browse files</p>
+                    </div>
+                    
+                    <div class="file-preview" id="filePreview">
+                        <img id="previewImg" class="preview-img" src="" alt="Scan Preview">
+                        <div class="preview-details">
+                            <p id="previewName" style="font-weight:600;"></p>
+                            <p style="color:var(--accent-cyan); font-size:10px;">READY FOR ANALYSIS</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attending Physician Notes (will pass down to PDF generator) -->
+                <div class="form-group">
+                    <label for="patient_notes">Attending Doctor Notes</label>
+                    <textarea id="patient_notes" name="doctor_notes" class="textarea-notes" placeholder="Enter clinical observations, patient symptoms, or referral indications..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn" id="analyzeBtn">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.249-8.25-3.286zm0 13.036h.008v.008H12v-.008z"></path>
+                    </svg>
+                    Initiate Diagnosis
+                </button>
+            </form>
+        </div>
+
+        <!-- MAIN DIAGNOSTIC WORKSPACE -->
+        <div class="workspace-panel">
+            
+            {% if label %}
+            <!-- SCAN ANALYSIS ACTIVE -->
+            <div class="card">
+                <div class="card-title">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z"></path>
+                    </svg>
+                    Diagnostic Assessment Details
+                </div>
+                
+                <div class="results-grid">
+                    
+                    <!-- DIAGNOSTIC BANNER -->
+                    <div class="result-banner {% if label == 'Malignant' %}malignant{% elif label == 'Benign' %}benign{% else %}normal{% endif %}">
+                        <div class="patient-tag">
+                            Patient ID: <span>{{patient}}</span>
+                        </div>
+                        <div class="diagnosis-result">
+                            <div class="diagnosis-label {% if label == 'Malignant' %}malignant-text{% elif label == 'Benign' %}benign-text{% else %}normal-text{% endif %}">
+                                {{label}}
+                            </div>
+                            <div class="diagnosis-sub">
+                                High Confidence Scan Classification
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PROBABILITY DISTRIBUTION GRAPH -->
+                    <div class="metric-card" style="grid-column: 1 / -1;">
+                        <h3 style="font-size:14px; font-weight:600; margin-bottom:15px; display:flex; justify-content:space-between;">
+                            <span>Classification Probability Distribution</span>
+                            <span style="color:var(--accent-blue);">XAI Verification</span>
+                        </h3>
+                        
+                        <!-- Normal Class -->
+                        <div class="probability-row">
+                            <div class="prob-header">
+                                <span>Normal / Healthy</span>
+                                <span style="font-weight:600;">{{probabilities.normal}}%</span>
+                            </div>
+                            <div class="prob-bar-container">
+                                <div class="prob-bar normal-bar" style="width: {{probabilities.normal}}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Benign Class -->
+                        <div class="probability-row">
+                            <div class="prob-header">
+                                <span>Benign Tumor (Non-Cancerous)</span>
+                                <span style="font-weight:600;">{{probabilities.benign}}%</span>
+                            </div>
+                            <div class="prob-bar-container">
+                                <div class="prob-bar benign-bar" style="width: {{probabilities.benign}}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Malignant Class -->
+                        <div class="probability-row">
+                            <div class="prob-header">
+                                <span>Malignant Carcinoma (Cancerous)</span>
+                                <span style="font-weight:600;">{{probabilities.malignant}}%</span>
+                            </div>
+                            <div class="prob-bar-container">
+                                <div class="prob-bar malignant-bar" style="width: {{probabilities.malignant}}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COMPARATIVE IMAGE TILES -->
+                    <div class="ct-viewer">
+                        <div class="scan-box">
+                            <div class="scan-header">
+                                <span>ORIGINAL SCAN VIEW</span>
+                                <span style="color:var(--text-secondary);">RAW INPUT</span>
+                            </div>
+                            <div class="scan-wrapper">
+                                <img src="{{img_path}}" class="scan-img" alt="Original CT Scan">
+                            </div>
+                        </div>
+                        
+                        <div class="scan-box">
+                            <div class="scan-header">
+                                <span>GRAD-CAM LOCALIZATION</span>
+                                <span style="color:var(--accent-cyan);">ACTIVATION MAP</span>
+                            </div>
+                            <div class="scan-wrapper">
+                                <img src="{{heatmap_path}}" class="scan-img" alt="Grad-CAM Overlay">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EXPLAINER PARAGRAPH -->
+                    <div class="metric-card" style="grid-column: 1 / -1; display: flex; gap: 15px; align-items: flex-start; background-color: rgba(56, 189, 248, 0.05); border-color: rgba(56, 189, 248, 0.2);">
+                        <div style="font-size:24px; color:var(--accent-blue); line-height: 1;">💡</div>
+                        <div>
+                            <h4 style="font-size: 13px; font-weight: 600; color: var(--accent-blue); margin-bottom: 4px;">Explainable AI Diagnostic Annotation</h4>
+                            <p style="font-size:12px; color: var(--text-secondary); line-height: 1.5;">
+                                The heat activation overlay highlights spatial nodes in the chest scan that influenced the network's classification. For <b>{{label}}</b> prediction, high activation areas indicates tissue regions corresponding to density variants matching learned training labels.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- ACTION FOOTER -->
+                    <div class="action-footer">
+                        <button type="button" class="btn-secondary" onclick="window.location.href='/'">Reset Workstation</button>
+                        
+                        <form action="/download" method="POST" style="display:inline;">
+                            <input type="hidden" name="patient" value="{{patient}}">
+                            <input type="hidden" name="label" value="{{label}}">
+                            <input type="hidden" name="confidence" value="{{confidence}}">
+                            <input type="hidden" name="img_path" value="{{img_path}}">
+                            <input type="hidden" name="heatmap_path" value="{{heatmap_path}}">
+                            <input type="hidden" name="doctor_notes" id="hidden_notes">
+                            <input type="hidden" name="p_normal" value="{{probabilities.normal}}">
+                            <input type="hidden" name="p_benign" value="{{probabilities.benign}}">
+                            <input type="hidden" name="p_malignant" value="{{probabilities.malignant}}">
+                            
+                            <button type="submit" class="btn" style="width:auto; padding: 12px 24px;" onclick="syncNotes()">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"></path>
+                                </svg>
+                                Download Signed PDF Report
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+            
+            {% else %}
+            
+            <!-- STANDBY STATE -->
+            <div class="instruction-card">
+                <div class="instruction-icon">🩺</div>
+                <h2>Awaiting CT Input scan</h2>
+                <p>Register the patient's ID/name, select or drag the chest CT slice image into the drop zone, write diagnostic parameters or clinical signs if required, and run the workstation diagnosis tool.</p>
+            </div>
+            {% endif %}
+
+            <!-- MODEL METRICS VISUALIZER TAB -->
+            <div class="performance-tabs">
+                <div class="tab-headers">
+                    <button type="button" class="tab-btn active" onclick="switchTab('confusion')">System Confusion Matrix</button>
+                    <button type="button" class="tab-btn" onclick="switchTab('roc')">System Validation ROC Curves</button>
+                </div>
+                
+                <div class="tab-content active" id="confusion-tab">
+                    <p style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">Historical test matrix on IQ-OTHNCCD validation validation splits (3-Class: Normal, Benign, Malignant).</p>
+                    <img src="/static/uploads/confusion_matrix.png" class="perf-chart" onerror="this.src='https://placehold.co/600x400/1e293b/f8fafc?text=Confusion+Matrix+Generating+after+evaluation'" alt="Confusion Matrix">
+                </div>
+                
+                <div class="tab-content" id="roc-tab">
+                    <p style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">Receiving Operator Characteristics showing AUC thresholds for Normal, Benign, and Malignant categories.</p>
+                    <img src="/static/uploads/roc_curve.png" class="perf-chart" onerror="this.src='https://placehold.co/600x400/1e293b/f8fafc?text=ROC+Curves+Generating+after+evaluation'" alt="ROC Curve">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 PulmoScan AI • Department of Radiology and Oncology Clinical Support System • Powered by <span>Explainable Deep Learning CNN</span></p>
+    </footer>
+
+    <script>
+        // Tab switching logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            if (tabId === 'confusion') {
+                event.target.classList.add('active');
+                document.getElementById('confusion-tab').classList.add('active');
+            } else {
+                event.target.classList.add('active');
+                document.getElementById('roc-tab').classList.add('active');
+            }
+        }
+
+        // Show loading screen on submit
+        function showLoader() {
+            document.getElementById('loader').style.display = 'flex';
+        }
+
+        // Sync local doctor notes with hidden download form
+        function syncNotes() {
+            const mainNotes = document.getElementById('patient_notes');
+            const hiddenNotes = document.getElementById('hidden_notes');
+            if (mainNotes && hiddenNotes) {
+                hiddenNotes.value = mainNotes.value;
+            }
+        }
+
+        // Dropzone handlers
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const filePreview = document.getElementById('filePreview');
+        const previewImg = document.getElementById('previewImg');
+        const previewName = document.getElementById('previewName');
+
+        if (dropZone) {
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropZone.style.borderColor = 'var(--accent-blue)';
+                    dropZone.style.backgroundColor = 'rgba(56, 189, 248, 0.08)';
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropZone.style.borderColor = 'var(--border-color)';
+                    dropZone.style.backgroundColor = 'rgba(15, 23, 42, 0.3)';
+                }, false);
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    showPreview(files[0]);
+                }
+            });
+        }
+
+        function handleFileSelect(event) {
+            const files = event.target.files;
+            if (files.length > 0) {
+                showPreview(files[0]);
+            }
+        }
+
+        function showPreview(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                previewName.innerText = file.name;
+                filePreview.style.display = 'flex';
+            }
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>
